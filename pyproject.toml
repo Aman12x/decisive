@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decisive"
+version = "0.0.1"
+description = "A causal-read and cheap-experimentation toolkit for teams without experimentation infrastructure."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.23",
+    "pandas>=1.5",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["decisive*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
