@@ -19,12 +19,15 @@ import pandas as pd
 from .design import detect
 from .result import ExperimentResult
 from .tier1_observational import did as _did
+from .tier1_observational import its as _its
+from .tier1_observational import staggered as _staggered
+from .tier1_observational import synthetic_control as _sc
 
 
 def analyze(
     data: pd.DataFrame,
     *,
-    treatment: str,
+    treatment: Optional[str] = None,
     outcome: str,
     time: Optional[str] = None,
     unit: Optional[str] = None,
@@ -65,10 +68,26 @@ def analyze(
     and reported as not-yet-available rather than silently mis-dispatched.
     """
     design = detect.detect_design(
-        data, treatment=treatment, outcome=outcome, time=time, unit=unit
+        data, treatment=treatment, outcome=outcome, time=time, unit=unit, post=post
     )
 
+    if design == "staggered_did":
+        if treatment is None:
+            raise ValueError("staggered adoption requires a `treatment` column")
+        return _staggered.callaway_santanna(
+            data,
+            treatment=treatment,
+            outcome=outcome,
+            time=time,
+            unit=unit,
+            post=post,
+            min_effect=min_effect,
+            ci_level=ci_level,
+        )
+
     if design == "difference_in_differences":
+        if treatment is None:
+            raise ValueError("difference-in-differences requires a `treatment` column")
         return _did.did(
             data,
             treatment=treatment,
@@ -80,8 +99,40 @@ def analyze(
             ci_level=ci_level,
         )
 
+    if design == "synthetic_control":
+        if treatment is None:
+            raise ValueError("synthetic control requires a `treatment` column")
+        return _sc.synthetic_control(
+            data,
+            treatment=treatment,
+            outcome=outcome,
+            time=time,
+            unit=unit,
+            post=post,
+            min_effect=min_effect,
+            ci_level=ci_level,
+        )
+
+    if design == "its":
+        return _its.its(
+            data,
+            outcome=outcome,
+            time=time,
+            post=post,
+            treatment=treatment,
+            min_effect=min_effect,
+            ci_level=ci_level,
+        )
+
+    # The only remaining design is cross-sectional ("prepost"): with no time
+    # dimension the comparison rests on selection-on-observables, which this
+    # release does not yet include. Refuse with guidance rather than mis-dispatch.
     raise NotImplementedError(
-        f"Detected design {design!r}, which is not wired in this build. "
-        "Only difference-in-differences is available end-to-end so far; "
-        "the router refuses to mis-dispatch to a method it can't stand behind."
+        "No time dimension was found, so this reduces to a cross-sectional "
+        "comparison. A credible causal read then needs selection-on-observables "
+        "(matching / inverse-propensity weighting), which this release does not "
+        "yet include. To get a verdict now, add a time dimension — pre- and "
+        "post-intervention periods, and ideally an untreated comparison group — "
+        "so a difference-in-differences, interrupted-time-series, staggered, or "
+        "synthetic-control design applies. See plan/holdout.py to set one up."
     )

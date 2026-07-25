@@ -137,6 +137,11 @@ class ExperimentResult:
     # decision handoff
     recommendation: Optional[Recommendation] = None
 
+    # plot-ready diagnostic payload (trajectories, permutation null, etc.).
+    # Methods populate this so ``result.plot()`` can render design-specific
+    # diagnostics without re-reading the data. Never feeds trust or the verdict.
+    artifacts: Optional[dict] = None
+
     @classmethod
     def build(
         cls,
@@ -152,6 +157,7 @@ class ExperimentResult:
         variance_reduction: Optional[float] = None,
         caveats: Optional[list[str]] = None,
         robustness: Optional[dict] = None,
+        artifacts: Optional[dict] = None,
         min_effect: float = 0.0,
         descriptive_only: bool = False,
     ) -> "ExperimentResult":
@@ -195,6 +201,7 @@ class ExperimentResult:
             caveats=caveats,
             robustness=robustness,
             recommendation=recommendation,
+            artifacts=artifacts,
         )
 
     # ------------------------------------------------------------------ #
@@ -219,12 +226,29 @@ class ExperimentResult:
                 f"  variance reduced {self.variance_reduction:.0%} vs. naive"
             )
 
-        if self.robustness and "overturn_multiplier" in self.robustness:
-            m = self.robustness["overturn_multiplier"]
-            lines.append(
-                f"  Robustness: a confounder ~{m:.1f}x stronger than your "
-                "best covariate would erase this."
-            )
+        if self.robustness:
+            m = self.robustness.get("overturn_multiplier")
+            if m is not None and m != float("inf"):
+                lines.append(
+                    f"  Robustness: ~{m:.1f} standard errors of systematic bias "
+                    "would be needed to erase this."
+                )
+            pp = self.robustness.get("placebo_p")
+            if pp is not None and pp == pp:  # not NaN
+                lines.append(f"  Placebo test: permutation p={pp:.3f}.")
+            hm = self.robustness.get("honest_breakdown_M")
+            if hm is not None:
+                if hm != hm or hm == float("inf"):  # NaN/inf: no pre-trend to scale
+                    lines.append(
+                        "  HonestDiD: no pre-trend violation to scale against "
+                        "(effectively robust)."
+                    )
+                else:
+                    tag = "robust" if hm >= 1 else "fragile"
+                    lines.append(
+                        f"  HonestDiD ({tag}): survives a post-period trend "
+                        f"violation up to ~{hm:.1f}× the largest pre-trend."
+                    )
 
         for c in self.caveats:
             lines.append(f"  · {c}")
@@ -255,6 +279,47 @@ class ExperimentResult:
         from . import plotting
 
         return plotting.plot_result(self)
+
+    def decide(self, **cost_kwargs):
+        """Turn this read into a business-cost-gated decision (Moment C).
+
+        Keyword arguments are passed to :func:`decisive.decision.decide`
+        (``value_per_unit``, ``scale``, ``ship_cost``, ...).
+        """
+        from .decision import decide
+
+        return decide(self, **cost_kwargs)
+
+    def to_dict(self) -> dict:
+        """A JSON-safe view of the verdict (excludes plot artifacts)."""
+        def _num(x):
+            return None if x is None else float(x)
+
+        robustness = None
+        if self.robustness is not None:
+            robustness = {
+                k: (_num(v) if isinstance(v, (int, float)) else v)
+                for k, v in self.robustness.items()
+                if not hasattr(v, "__len__") or isinstance(v, str)
+            }
+        return {
+            "effect": _num(self.effect),
+            "ci": [_num(self.ci[0]), _num(self.ci[1])],
+            "ci_level": _num(self.ci_level),
+            "p_value": _num(self.p_value),
+            "design": self.design,
+            "method": self.method,
+            "n_used": int(self.n_used),
+            "trust": self.trust,
+            "recommendation": self.recommendation,
+            "assumptions": [
+                {"name": a.name, "passed": bool(a.passed), "severity": a.severity,
+                 "detail": a.detail}
+                for a in self.assumptions
+            ],
+            "caveats": list(self.caveats),
+            "robustness": robustness,
+        }
 
 
 def _fmt(x: float) -> str:
