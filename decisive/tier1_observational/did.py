@@ -1,4 +1,4 @@
-"""Difference-in-differences — the sharpest Tier-1 wedge (CLAUDE.md §10.2).
+"""Difference-in-differences — the sharpest Tier-1 wedge (docs/design.md §10.2).
 
 The most common "I shipped to some regions" case, and it exercises the full
 path this library is built around:

@@ -1,4 +1,4 @@
-"""Ground-truth data-generating processes — the teaching wedge (CLAUDE.md §12).
+"""Ground-truth data-generating processes — the teaching wedge (docs/design.md §12).
 
 The one thing the Python causal ecosystem does not ship: a parameterizable
 generator where *you know the true effect*, so a learner can watch a method

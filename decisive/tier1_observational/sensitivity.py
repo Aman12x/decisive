@@ -1,6 +1,6 @@
 """Sensitivity / robustness — "what would it take to overturn this?"
 
-Surfaced in ``ExperimentResult.robustness`` (CLAUDE.md §8). For a
+Surfaced in ``ExperimentResult.robustness`` (docs/design.md §8). For a
 non-statistician the useful robustness statement is not a p-value but a
 concrete "how much would have to be wrong to erase this result." For DiD
 without covariates we give three grounded, honest numbers rather than a fake

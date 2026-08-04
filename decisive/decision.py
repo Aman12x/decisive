@@ -1,4 +1,4 @@
-"""Business-cost-gated decisions — Moment C economics (CLAUDE.md §2, ROADMAP M4).
+"""Business-cost-gated decisions — Moment C economics (docs/design.md §2, ROADMAP M4).
 
 The market gap no incumbent fills: turn a causal read into ship / don't-ship
 against a **dollar cost of being wrong**, not a p-value and not a metric-unit

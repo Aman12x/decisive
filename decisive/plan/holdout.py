@@ -1,6 +1,6 @@
 """Moment A — before the ship. Make a holdout cheap and costed.
 
-This is the highest-leverage insertion point in the whole library (CLAUDE.md
+This is the highest-leverage insertion point in the whole library (docs/design.md
 §2): the expensive mistake is shipping to everyone because holding out "feels
 like leaving money on the table". This module reframes that instinct by
 putting a number on it — hold out this small slice, for about this long, and

@@ -1,1 +1,1 @@
-"""Segmentation: three routed jobs, firewalled (CLAUDE.md sections 5 and 7)."""
+"""Segmentation: three routed jobs, firewalled (docs/design.md sections 5 and 7)."""

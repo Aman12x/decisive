@@ -1,6 +1,6 @@
 # Roadmap to the final version
 
-Positioning (from the 2026 market read, see CLAUDE.md §12):
+Positioning (from the 2026 market read, see docs/design.md §12):
 
 > **The causal library that tells you when to trust the number — and lets you
 > watch it break.** Go-to for researchers and learners doing quick iteration;
@@ -162,7 +162,7 @@ Only after the above; the firewalls and multiplicity tests already exist.
   consistency R has and Python lacks.
 - ~~**Name the package**~~ — done: `decisive`, registered on PyPI.
 
-## Explicitly out of scope (resist — CLAUDE.md §11)
+## Explicitly out of scope (resist — docs/design.md §11)
 
 Variance-reduction-as-headline (commoditized: CUPED/sequential are table stakes
 everywhere); competing on estimator speed; clustering in the causal path;

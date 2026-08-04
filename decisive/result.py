@@ -1,7 +1,7 @@
 """The result object and verdict logic — Moment C (the decision handoff).
 
 This module is the spine of the library. Every method plugs into the trust
-layer defined here. The central inversion (CLAUDE.md §3.1) lives in
+layer defined here. The central inversion (docs/design.md §3.1) lives in
 `derive_trust`: statistical significance can never override a design failure.
 A blocking assumption failure caps trust at ``unreliable`` regardless of the
 p-value, and an unreliable result never returns a ship/kill answer — it routes
@@ -52,7 +52,7 @@ class AssumptionCheck:
 def derive_trust(assumptions: list[AssumptionCheck]) -> Trust:
     """Derive the trust level from the assumption checks — never asserted.
 
-    Rules (CLAUDE.md §6):
+    Rules (docs/design.md §6):
 
     * Any failing ``block`` check → ``unreliable`` (design failure dominates).
     * Otherwise, each failing ``warn`` check knocks trust down one notch from
@@ -79,7 +79,7 @@ def derive_recommendation(
     min_effect: float = 0.0,
 ) -> Optional[Recommendation]:
     """Turn a read into ship / kill / inconclusive — gated on trust, never on
-    the p-value alone (CLAUDE.md §3, §11).
+    the p-value alone (docs/design.md §3, §11).
 
     * ``unreliable`` / ``descriptive_only`` → ``inconclusive_run_a_real_test``.
       The design cannot support a decision; ``summary()`` routes back to plan/.
@@ -208,7 +208,7 @@ class ExperimentResult:
     # presentation
     # ------------------------------------------------------------------ #
     def summary(self) -> str:
-        """An analyst-readable verdict, not a table dump (CLAUDE.md §6)."""
+        """An analyst-readable verdict, not a table dump (docs/design.md §6)."""
         pct = int(round(self.ci_level * 100))
         lo, hi = self.ci
         lines = [

@@ -1,4 +1,4 @@
-"""Verdict logic (CLAUDE.md §6) — the §3.1 inversion is the personality."""
+"""Verdict logic (docs/design.md §6) — the §3.1 inversion is the personality."""
 
 from decisive.result import (
     AssumptionCheck,

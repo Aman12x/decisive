@@ -1,4 +1,4 @@
-"""Ground-truth datasets for learning and method validation (CLAUDE.md §12).
+"""Ground-truth datasets for learning and method validation (docs/design.md §12).
 
 Parameterizable data-generating processes with a *known* causal effect, so a
 method can be watched recovering the truth when its assumptions hold and failing

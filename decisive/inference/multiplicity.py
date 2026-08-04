@@ -1,6 +1,6 @@
 """Multiplicity correction — guards HTE and every subgroup analysis.
 
-CLAUDE.md §5.2: there is no code path that returns a CATE or subgroup effect
+docs/design.md §5.2: there is no code path that returns a CATE or subgroup effect
 without correction applied. §3.6: correction is not opt-in wherever subgroups
 or heterogeneous effects are involved. This module is a hard dependency of
 ``segmentation/hte.py``.

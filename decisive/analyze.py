@@ -3,9 +3,9 @@
 ``analyze()`` inspects the shape of the data, decides which design it can
 support, dispatches to the matching method, and returns an
 :class:`~decisive.result.ExperimentResult`. The caller describes what they
-have and what they want; the router picks the method (CLAUDE.md §3.3).
+have and what they want; the router picks the method (docs/design.md §3.3).
 
-FIREWALL (CLAUDE.md §5.1): this module must never import descriptive
+FIREWALL (docs/design.md §5.1): this module must never import descriptive
 clustering. ``segmentation.descriptive`` is causally inert and cannot feed a
 verdict. A test asserts this module does not import it.
 """

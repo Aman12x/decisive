@@ -1,4 +1,4 @@
-"""The two structural firewalls (CLAUDE.md §5) — enforced in CI, not convention."""
+"""The two structural firewalls (docs/design.md §5) — enforced in CI, not convention."""
 
 import ast
 import importlib

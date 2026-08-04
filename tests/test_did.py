@@ -1,4 +1,4 @@
-"""DiD end-to-end (CLAUDE.md §10.2) — estimate -> checks -> verdict -> routing."""
+"""DiD end-to-end (docs/design.md §10.2) — estimate -> checks -> verdict -> routing."""
 
 import numpy as np
 import pandas as pd

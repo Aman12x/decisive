@@ -6,7 +6,7 @@ implementation of "are the pre-trends parallel?" rather than each rolling its
 own. Only the pieces DiD needs are filled in for this build.
 
 The parallel-trends logic here is deliberately *honest about power*
-(CLAUDE.md §3.2): failing to reject a pre-trend is not the same as establishing
+(docs/design.md §3.2): failing to reject a pre-trend is not the same as establishing
 one is absent. A test too weak to detect a trend large enough to explain the
 effect does not get to clear the assumption just because ``p >= 0.05``.
 """
@@ -126,7 +126,7 @@ def assess_parallel_trends(
 ) -> tuple[bool, str]:
     """Turn the raw pre-trend test into a power-aware (passed, detail).
 
-    The honest inversion (CLAUDE.md §3.1/§3.2):
+    The honest inversion (docs/design.md §3.1/§3.2):
 
     * If the interaction is significant, trends diverge → **fail**.
     * If we *fail to reject* but the test could not have detected a differential

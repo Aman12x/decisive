@@ -1,6 +1,6 @@
-"""Descriptive clustering — "what groups exist?" (CLAUDE.md §7.1).
+"""Descriptive clustering — "what groups exist?" (docs/design.md §7.1).
 
-Causally inert. This module is FIREWALLED (CLAUDE.md §5.1): it must never be
+Causally inert. This module is FIREWALLED (docs/design.md §5.1): it must never be
 imported by the router's causal path (`analyze.py`), because clustering output
 can never feed an ``ExperimentResult`` or a verdict. Its job is targeting and
 persona-building only, and it labels itself loudly as such.
@@ -19,5 +19,5 @@ def describe_segments(*_args, **_kwargs):  # pragma: no cover
     """
     raise NotImplementedError(
         "descriptive clustering is scaffolded but not implemented; it is "
-        "targeting-only and firewalled from the verdict path (CLAUDE.md §5.1)."
+        "targeting-only and firewalled from the verdict path (docs/design.md §5.1)."
     )

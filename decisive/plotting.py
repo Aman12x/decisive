@@ -1,4 +1,4 @@
-"""Diagnostic plots attached to results (CLAUDE.md §4, ROADMAP M1.2).
+"""Diagnostic plots attached to results (docs/design.md §4, ROADMAP M1.2).
 
 The plot is a teaching surface: one figure that makes the *verdict* visible.
 For difference-in-differences it draws three panels —

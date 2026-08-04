@@ -1,4 +1,4 @@
-"""Ground-truth DGP + the teaching loop (CLAUDE.md §12).
+"""Ground-truth DGP + the teaching loop (docs/design.md §12).
 
 The wedge: a learner generates data with a known effect, watches analyze()
 return a trustworthy verdict when parallel trends hold, then breaks the

@@ -1,4 +1,4 @@
-"""Design detection — "what do I even have?" (CLAUDE.md §4, design/).
+"""Design detection — "what do I even have?" (docs/design.md §4, design/).
 
 Inspects the columns the caller pointed at and decides which family of design
 the data can support. This is deliberately conservative: when in doubt it
@@ -40,7 +40,7 @@ def detect_design(
 
     Randomization detection (balance tests → ``randomized``) is a design/
     diagnostics concern and is left to a later build; this router assumes
-    observational data, matching the no-infra default customer (CLAUDE.md §2).
+    observational data, matching the no-infra default customer (docs/design.md §2).
     """
     _require_columns(data, [outcome])
 

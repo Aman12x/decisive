@@ -302,7 +302,7 @@ Two structural firewalls are enforced in CI, not by convention:
 2. Heterogeneous-treatment-effect analysis **hard-depends** on multiplicity correction — no subgroup
    effect is ever returned without it.
 
-See [`CLAUDE.md`](https://github.com/Aman12x/decisive/blob/main/CLAUDE.md) for the full design
+See [`docs/design.md`](https://github.com/Aman12x/decisive/blob/main/docs/design.md) for the full design
 rationale, the verdict rules, and the build order — read it before adding methods.
 
 ---
