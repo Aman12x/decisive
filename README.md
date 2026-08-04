@@ -2,8 +2,6 @@
 
 **A causal-read toolkit that returns a verdict, not a number — and tells you when *not* to trust it.**
 
-*(The package name is a placeholder — see `CLAUDE.md` §4. It is imported as `decisive` throughout.)*
-
 Most causal-inference libraries hand you a coefficient and a p-value and leave the hard part —
 *should I believe this, and what should I do about it?* — to you. `decisive` is built around that
 hard part. You describe the data you have; it **routes** to the right quasi-experimental design,

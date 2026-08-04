@@ -160,8 +160,7 @@ Only after the above; the firewalls and multiplicity tests already exist.
   when its identifying assumption can't be cleared — never a bare number.
 - **Consistent `ExperimentResult` across all methods** — the sklearn-style API
   consistency R has and Python lacks.
-- **Name the package** (`decisive` is a placeholder; CLAUDE.md §4) before the
-  first public release and the gallery goes out.
+- ~~**Name the package**~~ — done: `decisive`, registered on PyPI.
 
 ## Explicitly out of scope (resist — CLAUDE.md §11)
 

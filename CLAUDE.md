@@ -99,9 +99,9 @@ early-infra, revisit which module is the anchor before building further.
 
 ## 4. Architecture
 
-Package name is a **placeholder** (`decisive` below). Candidates that signal "trustworthy
-causal read + cheap experiments": `vera`, `bedrock`, `groundtruth`, `holdout`, `verdict`.
-Do not hardcode the final name into many places yet.
+The package name is **`decisive`** — final, registered on PyPI. (Chosen over the earlier
+candidates `vera`, `bedrock`, `groundtruth`, `holdout`, `verdict`, all of which were taken
+on PyPI; `decisive` also matches the pitch — a verdict, not a number.)
 
 ```
 decisive/
