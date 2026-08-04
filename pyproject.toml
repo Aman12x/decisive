@@ -9,10 +9,36 @@ description = "A causal-read and cheap-experimentation toolkit for teams without
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [{ name = "Aman Singh" }]
+keywords = [
+    "causal-inference",
+    "difference-in-differences",
+    "synthetic-control",
+    "interrupted-time-series",
+    "quasi-experiment",
+    "ab-testing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 dependencies = [
     "numpy>=1.23",
     "pandas>=1.5",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Aman12x/decisive"
+Repository = "https://github.com/Aman12x/decisive"
+Issues = "https://github.com/Aman12x/decisive/issues"
+Roadmap = "https://github.com/Aman12x/decisive/blob/main/ROADMAP.md"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.5"]

@@ -44,24 +44,30 @@ def detect_design(
     """
     _require_columns(data, [outcome])
 
-    has_control = False
+    tv = None
     if treatment is not None:
         _require_columns(data, [treatment])
-        has_control = _as_binary(data[treatment]).nunique(dropna=True) > 1
+        tv = normalize_treatment(data[treatment])
 
     if time is not None and unit is not None:
         _require_columns(data, [time, unit])
-        if has_control:
-            # a single treated unit against many donors is synthetic control's
-            # home turf; DiD is for several treated units.
-            if treatment is not None and _n_treated_units(data, treatment, unit) == 1:
-                return "synthetic_control"
-            # several treated units adopting at different times → staggered.
-            if treatment is not None and _adoption_times_vary(
-                data, treatment=treatment, unit=unit, time=time, post=post
-            ):
-                return "staggered_did"
-            return "difference_in_differences"
+        if tv is not None:
+            # A control group means *never-treated donor units* — a treatment
+            # flag that merely varies over time within one unit is an
+            # interrupted series, not a comparison group.
+            treated_units = set(data.loc[tv == 1, unit].dropna().unique())
+            donor_units = set(data[unit].dropna().unique()) - treated_units
+            if treated_units and donor_units:
+                # a single treated unit against many donors is synthetic
+                # control's home turf; DiD is for several treated units.
+                if len(treated_units) == 1:
+                    return "synthetic_control"
+                # several treated units adopting at different times → staggered.
+                if _adoption_times_vary(
+                    data, treatment=treatment, unit=unit, time=time, post=post
+                ):
+                    return "staggered_did"
+                return "difference_in_differences"
         return "its"
 
     if time is not None:
@@ -69,12 +75,6 @@ def detect_design(
         return "its"
 
     return "prepost"
-
-
-def _n_treated_units(data: pd.DataFrame, treatment: str, unit: str) -> int:
-    """Count distinct units that are ever treated."""
-    tv = pd.to_numeric(data[treatment], errors="coerce").fillna(0)
-    return int(data.loc[tv == 1, unit].nunique())
 
 
 def _adoption_times_vary(
@@ -106,8 +106,39 @@ def _require_columns(data: pd.DataFrame, cols: list[str]) -> None:
         raise KeyError(f"columns not found in data: {missing}")
 
 
-def _as_binary(s: pd.Series) -> pd.Series:
-    """Coerce a treatment flag to {0, 1}, accepting bool/int/str encodings."""
+_TRUTHY = {"1", "true", "t", "yes", "y", "treated", "treatment", "test"}
+_FALSY = {"0", "false", "f", "no", "n", "control", "untreated", "placebo", "holdout"}
+
+
+def normalize_treatment(s: pd.Series) -> pd.Series:
+    """Coerce a treatment flag to {0, 1} ints — or refuse loudly.
+
+    Accepts bool, numeric {0, 1}, and unambiguous two-level string encodings
+    ("treated"/"control", "yes"/"no", …). Anything else raises: a silently
+    miscoded treatment column turns a good dataset into a confident wrong
+    answer, which is the one failure mode this library exists to prevent.
+    """
     if s.dtype == bool:
         return s.astype(int)
-    return s
+
+    num = pd.to_numeric(s, errors="coerce")
+    if not num.isna().all():
+        values = set(num.dropna().unique())
+        if values <= {0, 1}:
+            return num.fillna(0).astype(int)
+        raise ValueError(
+            f"treatment column {s.name!r} must be coded 0/1 (or boolean); got "
+            f"numeric values {sorted(values)[:6]}. Recode so 1 = treated, "
+            f"0 = control."
+        )
+
+    lowered = s.astype(str).str.strip().str.lower()
+    values = set(lowered.dropna().unique())
+    truthy, falsy = values & _TRUTHY, values & _FALSY
+    if values == truthy | falsy and len(truthy) <= 1 and len(falsy) <= 1:
+        return lowered.isin(_TRUTHY).astype(int)
+    raise ValueError(
+        f"treatment column {s.name!r} has values {sorted(values)[:6]} that "
+        f"cannot be safely mapped to treated/control. Recode it as 0/1 "
+        f"(1 = treated) or use a recognized pair like 'treated'/'control'."
+    )

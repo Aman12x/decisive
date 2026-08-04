@@ -37,6 +37,21 @@ class CostModel:
     unit_label: str = "unit"
     currency: str = "$"
 
+    def __post_init__(self) -> None:
+        # The ship/kill geometry (CI vs breakeven) assumes more effect = more
+        # dollars. A negative value would silently invert the verdict, so
+        # refuse: when an increase in the outcome is *bad*, negate the outcome
+        # before analysis instead.
+        if self.value_per_unit <= 0:
+            raise ValueError(
+                "value_per_unit must be positive. If an increase in the "
+                "outcome costs money (churn, latency), negate the outcome "
+                "column before calling analyze() so effect and dollars point "
+                "the same way."
+            )
+        if self.scale <= 0:
+            raise ValueError("scale must be positive")
+
     @property
     def value_per_unit_of_effect(self) -> float:
         """Total dollars per one unit of effect across the whole rollout."""

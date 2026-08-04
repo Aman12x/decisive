@@ -8,7 +8,7 @@ hard part. You describe the data you have; it **routes** to the right quasi-expe
 **checks the identifying assumptions loudly**, and returns a **trust level and a recommendation** —
 or refuses, and points you back to a design that could answer the question.
 
-The core personality (CLAUDE.md §3.1): **statistical significance never overrides a design failure.**
+The core rule: **statistical significance never overrides a design failure.**
 A confounded estimate with `p < 0.001` still comes back `unreliable`.
 
 ---
@@ -34,11 +34,9 @@ produce confident nonsense when they don't.
 ## Install
 
 ```bash
-pip install -e ".[dev,plot]"     # dev = pytest, plot = matplotlib (optional)
-pytest                            # 110 tests
+pip install decisive             # runtime deps: just numpy + pandas. No scipy.
+pip install "decisive[plot]"     # + matplotlib, for result.plot() / decision.plot()
 ```
-
-Runtime dependencies are just **numpy** and **pandas**. No scipy. Plots need matplotlib (optional).
 
 ---
 
@@ -58,7 +56,7 @@ analyze(clean,  treatment="treated", outcome="y", time="period", unit="unit", po
 # 'strong'      → the effect is trustworthy; ships.
 
 analyze(broken, treatment="treated", outcome="y", time="period", unit="unit", post="post").trust
-# 'unreliable'  → the estimate is biased to ~+6.8 with p≈0.000, and decisive REFUSES it.
+# 'unreliable'  → the estimate is biased to ~+5.7 with p≈0.000, and decisive REFUSES it.
 ```
 
 The broken read *looks* maximally significant. It is refused because the treated group was already
@@ -68,7 +66,7 @@ diverging from control **before** treatment — significance cannot launder a br
 
 ## The three moments
 
-`decisive` shows up at the three points where expensive mistakes happen (CLAUDE.md §2), not just at analysis.
+`decisive` shows up at the three points where expensive mistakes happen, not just at analysis.
 
 ### Moment A — before the ship: make a holdout cheap and costed
 
@@ -242,7 +240,7 @@ decision.plot()        # effect distribution vs breakeven, loss zone shaded
 
 The analog of `seaborn.load_dataset` for causal inference — each generator carries `true_effect` and a
 knob that *breaks* its identifying assumption, so you can watch a method succeed and fail on data whose
-truth you set. Two route to a live verdict today; the rest ship runnable numpy recovery snippets.
+truth you set. Four route to a live verdict today; the other two ship runnable numpy recovery snippets.
 
 ```python
 from decisive.datasets import (
@@ -267,9 +265,10 @@ result.to_dict()   # JSON-safe: effect, ci, trust, recommendation, assumptions, 
 
 ## The gallery
 
-Ten copy-runnable lessons live in [`notebooks/`](notebooks/), each setting a known truth and watching
-the verdict track or refuse it. Every cell runs in CI (`tests/test_gallery.py`), so the gallery can't
-rot. Start with **[01 — the teaching loop](notebooks/01_the_teaching_loop.ipynb)**. Highlights:
+Ten copy-runnable lessons live in [`notebooks/`](https://github.com/Aman12x/decisive/tree/main/notebooks),
+each setting a known truth and watching the verdict track or refuse it. Every cell runs in CI
+(`tests/test_gallery.py`), so the gallery can't rot. Start with
+**[01 — the teaching loop](https://github.com/Aman12x/decisive/blob/main/notebooks/01_the_teaching_loop.ipynb)**. Highlights:
 cluster-robust SEs, honest pre-trends, the DGP catalog, DiD-vs-ITS routing, synthetic control,
 HonestDiD, staggered adoption (Goodman-Bacon), and the dollar decision.
 
@@ -288,30 +287,32 @@ This release is **observational causal reads + the decision layer**. Be aware of
 - **ITS** single-series coverage is ~0.88–0.93 and degrades under strong serial correlation (disclosed
   via the autocorrelation warning); **synthetic control** placebo inference is coarse with few donors.
 
-See [`ROADMAP.md`](ROADMAP.md) for what's next and [`docs/v0.1-readiness.md`](docs/v0.1-readiness.md)
+See [`ROADMAP.md`](https://github.com/Aman12x/decisive/blob/main/ROADMAP.md) for what's next and
+[`docs/v0.1-readiness.md`](https://github.com/Aman12x/decisive/blob/main/docs/v0.1-readiness.md)
 for the release status.
 
 ---
 
 ## Design principles & firewalls
 
-Two structural firewalls are enforced in CI (not by convention — CLAUDE.md §5):
+Two structural firewalls are enforced in CI, not by convention:
 
 1. The causal router **cannot import** descriptive clustering — clustering is for targeting, and can
    never feed a verdict.
 2. Heterogeneous-treatment-effect analysis **hard-depends** on multiplicity correction — no subgroup
    effect is ever returned without it.
 
-See `CLAUDE.md` for the full design rationale, the verdict rules, and the build order — read it before
-adding methods.
+See [`CLAUDE.md`](https://github.com/Aman12x/decisive/blob/main/CLAUDE.md) for the full design
+rationale, the verdict rules, and the build order — read it before adding methods.
 
 ---
 
 ## Develop
 
 ```bash
-pip install -e ".[dev,plot]"
-pytest                              # 110 tests, all Monte-Carlo-gated
+git clone https://github.com/Aman12x/decisive && cd decisive
+pip install -e ".[dev,plot]"        # dev = pytest, plot = matplotlib
+pytest                              # the test suite is Monte-Carlo-gated
 python notebooks/build_gallery.py   # re-execute the gallery (needs nbformat/nbconvert/ipykernel)
 ```
 

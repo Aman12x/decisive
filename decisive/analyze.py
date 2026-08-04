@@ -63,10 +63,17 @@ def analyze(
 
     Notes
     -----
-    Only the difference-in-differences path is wired end-to-end in this build
-    (the sharpest Tier-1 wedge, CLAUDE.md §10.2). Other designs are detected
-    and reported as not-yet-available rather than silently mis-dispatched.
+    Four designs are wired end-to-end: difference-in-differences, staggered
+    adoption (Callaway–Sant'Anna), synthetic control, and interrupted time
+    series. Cross-sectional data (no time dimension) is refused with guidance
+    rather than silently mis-dispatched.
     """
+    if treatment is not None:
+        detect._require_columns(data, [treatment])
+        normalized = detect.normalize_treatment(data[treatment])
+        if not normalized.equals(data[treatment]):
+            data = data.assign(**{treatment: normalized})
+
     design = detect.detect_design(
         data, treatment=treatment, outcome=outcome, time=time, unit=unit, post=post
     )
